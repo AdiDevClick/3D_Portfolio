@@ -22,107 +22,107 @@ import { SwitchPagesOnScroll } from '@/components/3DComponents/Scrolling/SwitchP
  * @returns
  */
 export function Scene({ children, SETTINGS, boundaries, reducer }: SceneProps) {
-    const {
-        generalScaleX,
-        generalScaleY,
-        contentHeight,
-        contentWidth,
-        isMobile,
-        visible,
-        activeContent,
-    } = reducer;
+  const {
+    generalScaleX,
+    generalScaleY,
+    contentHeight,
+    contentWidth,
+    isMobile,
+    visible,
+    activeContent,
+  } = reducer;
 
-    const pagesRef = useRef(null!);
+  const pagesRef = useRef(null!);
 
-    const [virtualPageCount, setVirtualPageCount] = useState(0);
-    const [isTransitioning, setIsTransitioning] = useState(false);
-    const [stableIsMobile, setStableIsMobile] = useState(isMobile);
+  const [virtualPageCount, setVirtualPageCount] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [stableIsMobile, setStableIsMobile] = useState(isMobile);
 
-    useEffect(() => {
-        if (isMobile !== stableIsMobile) {
-            setIsTransitioning(true);
+  useEffect(() => {
+    if (isMobile !== stableIsMobile) {
+      setIsTransitioning(true);
 
-            const timer = setTimeout(() => {
-                setStableIsMobile(isMobile);
-                setIsTransitioning(false);
-                // setTimeout(() => {
-                //     setScrollControlsEnabled(true);
-                // }, 100);
-            }, 100);
+      const timer = setTimeout(() => {
+        setStableIsMobile(isMobile);
+        setIsTransitioning(false);
+        // setTimeout(() => {
+        //     setScrollControlsEnabled(true);
+        // }, 100);
+      }, 100);
 
-            return () => clearTimeout(timer);
-        }
-    }, [isMobile]);
+      return () => clearTimeout(timer);
+    }
+  }, [isMobile]);
 
-    /**
-     * Detect route change -
-     * @description : This will automatically
-     * apply virtual page count to enable scroll and scroll damping
-     * or disable it based on the page.
-     */
-    useEffect(() => {
-        let pageCount = 0;
-        switch (visible) {
-            case 'home':
-                pageCount = 3;
-                break;
-            case 'about':
-                pageCount = 6;
-                break;
-            default:
-                pageCount = 0;
-                break;
-        }
-        setVirtualPageCount(pageCount);
-    }, [visible, isMobile]);
+  /**
+   * Detect route change -
+   * @description : This will automatically
+   * apply virtual page count to enable scroll and scroll damping
+   * or disable it based on the page.
+   */
+  useEffect(() => {
+    let pageCount = 0;
+    switch (visible) {
+      case 'home':
+        pageCount = 3;
+        break;
+      case 'about':
+        pageCount = 6;
+        break;
+      default:
+        pageCount = 0;
+        break;
+    }
+    setVirtualPageCount(pageCount);
+  }, [visible, isMobile]);
 
-    const pagesMemoProps = useMemo(
-        () => ({
-            contentWidth: contentWidth,
-            contentHeight: contentHeight,
-            isMobile: isMobile,
-            generalScaleX: generalScaleX,
-            generalScaleY: generalScaleY,
-            visible: visible,
-        }),
-        [contentWidth, contentHeight, isMobile, generalScaleX, visible]
-    );
+  const pagesMemoProps = useMemo(
+    () => ({
+      contentWidth,
+      contentHeight,
+      isMobile,
+      generalScaleX,
+      generalScaleY,
+      visible,
+    }),
+    [contentWidth, contentHeight, isMobile, generalScaleX, visible],
+  );
 
-    return (
-        <group key={'scene-group'}>
-            {/* <Perf minimal={true} antialias={false} position={'bottom-left'} /> */}
-            {/* <Preload all /> */}
-            {/* <Perf /> */}
-            {!isTransitioning && (
-                <ScrollControls
-                    key={'scroll-controls'}
-                    pages={virtualPageCount}
-                    distance={0.3}
-                    damping={0.5}
-                >
-                    <ScrollReset visible={visible} />
-                    <SwitchPagesOnScroll visible={visible} />
-                    <Scroll key={'scroll-controls__scroller'} ref={pagesRef}>
-                        {/* <Rig rotation={[0, 0, 0]}> */}
-                        <MemoizedHome {...pagesMemoProps} />
-                        {/* </Rig> */}
+  return (
+    <group key={'scene-group'}>
+      {/* <Perf minimal={true} antialias={false} position={'bottom-left'} /> */}
+      {/* <Preload all /> */}
+      {/* <Perf /> */}
+      {!isTransitioning && (
+        <ScrollControls
+          key={'scroll-controls'}
+          pages={virtualPageCount}
+          distance={0.3}
+          damping={0.5}
+        >
+          <ScrollReset visible={visible} />
+          <SwitchPagesOnScroll visible={visible} />
+          <Scroll key={'scroll-controls__scroller'} ref={pagesRef}>
+            {/* <Rig rotation={[0, 0, 0]}> */}
+            <MemoizedHome {...pagesMemoProps} />
+            {/* </Rig> */}
 
-                        <MemoizedAbout {...pagesMemoProps} />
-                    </Scroll>
-                    {pagesRef.current && isMobile && (
-                        <PageScroller key={'scroll-controls__page-croller'} />
-                    )}
+            <MemoizedAbout {...pagesMemoProps} />
+          </Scroll>
+          {pagesRef.current && isMobile && (
+            <PageScroller key={'scroll-controls__page-croller'} />
+          )}
 
-                    <Carousel
-                        reducer={reducer}
-                        boundaries={boundaries}
-                        SETTINGS={SETTINGS}
-                    />
-                    <MemoizedContact {...pagesMemoProps} />
-                </ScrollControls>
-            )}
+          <Carousel
+            reducer={reducer}
+            boundaries={boundaries}
+            SETTINGS={SETTINGS}
+          />
+          <MemoizedContact {...pagesMemoProps} />
+        </ScrollControls>
+      )}
 
-            {/* <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      {/* <mesh rotation={[-Math.PI / 2, 0, 0]}>
                     <planeGeometry args={[50, 50]} />
                     <MeshReflectorMaterial
                         blur={[300, 100]}
@@ -137,13 +137,13 @@ export function Scene({ children, SETTINGS, boundaries, reducer }: SceneProps) {
                         metalness={0.5}
                     />
                 </mesh> */}
-            {/* <Suspense fallback={null}> */}
-            {/* <Rig rotation={[0, 0, 0]} reducer={reducer}> */}
+      {/* <Suspense fallback={null}> */}
+      {/* <Rig rotation={[0, 0, 0]} reducer={reducer}> */}
 
-            {/* </Rig> */}
-            {/* </Suspense> */}
+      {/* </Rig> */}
+      {/* </Suspense> */}
 
-            {children}
-        </group>
-    );
+      {children}
+    </group>
+  );
 }
