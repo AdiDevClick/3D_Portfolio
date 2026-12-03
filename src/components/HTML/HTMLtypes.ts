@@ -1,20 +1,28 @@
-import { ButtonHTMLAttributes, PropsWithChildren, ReactNode, Ref } from 'react';
+import {
+  ButtonHTMLAttributes,
+  MouseEventHandler,
+  PropsWithChildren,
+  ReactNode,
+  Ref,
+} from 'react';
 
 export type ButtonProps = {
-    ref: Ref<HTMLButtonElement>;
+  ref: Ref<HTMLButtonElement>;
 } & PropsWithChildren &
-    ButtonHTMLAttributes<HTMLButtonElement>;
+  ButtonHTMLAttributes<HTMLButtonElement>;
 
 export type HeadersProps = {
-    isMobile: boolean;
+  isMobile: boolean;
 };
 
 export type TagsTypes = {
-    children: ReactNode;
-    /** url du logo */
-    logo: string;
+  children: ReactNode;
+  /** url du logo */
+  logo: string;
+  /** Event handler for the click event */
+  onClick?: (e: MouseEventHandler<HTMLDivElement>) => void;
 };
 
 export type TagsContainerProps = {
-    children: ReactNode;
+  children: ReactNode;
 };

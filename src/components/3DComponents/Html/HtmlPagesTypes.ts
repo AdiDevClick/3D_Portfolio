@@ -19,4 +19,5 @@ export type HtmlContainerTypes = {
     forceMeasure?: boolean;
     distanceFactor?: number;
     isMobile?: boolean;
+    animateScale?: boolean;
 } & Omit<HtmlProps, 'ref'>;
