@@ -1,8 +1,8 @@
 interface MeasureTypes {
-    scaleRatio: number;
-    setScaleRatio: (newRatio: number) => void;
-    done: boolean;
-    setDone: (newDone: boolean) => void;
+  scaleRatio: number;
+  setScaleRatio: (newRatio: number) => void;
+  done: boolean;
+  setDone: (newDone: boolean) => void;
 }
 
 /**
@@ -16,21 +16,41 @@ interface MeasureTypes {
  * @param param1.done - Le state actuel false/true
  */
 export function measure(
-    element: HTMLElement,
-    { scaleRatio, setScaleRatio, done, setDone }: MeasureTypes
+  element: HTMLElement,
+  { scaleRatio, setScaleRatio, done, setDone }: MeasureTypes,
 ) {
-    if (!element) {
-        return;
-    }
+  if (!element) {
+    return;
+  }
 
-    const { width } = element.getBoundingClientRect();
-    const viewportWidth = element.clientWidth;
-    let newRatio = viewportWidth / width;
+  const { width } = element.getBoundingClientRect();
+  const viewportWidth = element.clientWidth;
+  let newRatio = Math.min(1, viewportWidth / width);
 
-    if (width !== viewportWidth && !done && scaleRatio !== newRatio) {
-        setDone(true);
-        setScaleRatio(newRatio);
-    } else {
-        setDone(true);
-    }
+  if (
+    width !== viewportWidth &&
+    !done &&
+    scaleRatio !== newRatio &&
+    Math.abs(scaleRatio - newRatio) > 0.01
+  ) {
+    setDone(true);
+    setScaleRatio(newRatio);
+  } else {
+    setDone(true);
+  }
 }
+
+//   const parentWidth = element.parentElement?.clientWidth ?? window.innerWidth;
+//   const viewportWidth = Math.min(element.clientWidth, parentWidth);
+
+//   if (
+//     width !== viewportWidth &&
+//     !done &&
+//     Math.abs(scaleRatio - newRatio) > 0.01
+//   ) {
+//     setDone(false);
+//     setScaleRatio(newRatio);
+//   } else {
+//     setDone(true);
+//   }
+// }
