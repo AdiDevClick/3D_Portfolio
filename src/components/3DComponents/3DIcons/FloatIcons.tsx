@@ -14,22 +14,19 @@ import { use } from 'react';
  * - The icons will be hovered and a color will trigger.
  */
 export function FloatIcons() {
-    const { models, isMobile } = use(
-        IconsContainerContext
-    ) as ContactIconsContainerProviderTypes;
+  const { models, isMobile } = use(
+    IconsContainerContext,
+  ) as ContactIconsContainerProviderTypes;
 
-    return models.map(({ model, ...rest }, index) => (
-        <FloatIcon
-            key={index}
-            model={`${import.meta.env.BASE_URL}assets/models/${
-                isMobile ? `mobile/${model}` : `optimized/${model}`
-            }`}
-            position={
-                isMobile
-                    ? rest.modelPosition.mobile
-                    : rest.modelPosition.default
-            }
-            {...rest}
-        />
-    ));
+  return models.map(({ model, ...rest }, index) => (
+    <FloatIcon
+      model={`${import.meta.env.BASE_URL}assets/models/${
+        isMobile ? `mobile/${model}` : `optimized/${model}`
+      }`}
+      position={
+        isMobile ? rest.modelPosition.mobile : rest.modelPosition.default
+      }
+      {...rest}
+    />
+  ));
 }
