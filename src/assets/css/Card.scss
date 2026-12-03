@@ -114,4 +114,36 @@
             }
         }
     }
+
+    &--modal {
+        transform: none;
+        // width: min(94vw, 760px);
+        width: min(54vw, 580px);
+        max-height: max(50vh, 700px);
+        margin: 0 auto;
+        overflow: hidden;
+
+
+        // transform: none;
+        // width: min(96vw, 760px);
+        // max-height: 84vh;
+        // margin: 0 auto;
+
+        @include for-size(tablet) {
+            width: min(94vw, 680px);
+        }
+
+        @include for-size(smalltablet) {
+            width: min(95vw, 620px);
+        }
+
+        @include for-size(mobile) {
+            width: 100dvw;
+            max-height: 110dvh;
+            height: 100%;
+            // gap: var(--grid-gap-mobile); // <-- Passe de 30px à 5px de gap entre les éléments
+            // padding: 16px 0;
+        }
+    }
+
 }
