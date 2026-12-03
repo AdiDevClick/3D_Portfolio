@@ -17,72 +17,77 @@ import { useEffect, useRef, useState } from 'react';
  * @param props - Other HTML properties
  */
 export function HtmlContainer({
-    children,
-    dynamicContent = false,
-    forceMeasure = false,
-    distanceFactor = 1,
-    ...props
+  children,
+  dynamicContent = false,
+  forceMeasure = false,
+  distanceFactor = 1,
+  animateScale = true,
+  ...props
 }: HtmlContainerTypes) {
-    const [scaleRatio, setScaleRatio] = useState(1);
-    const [done, setDone] = useState(false);
+  const [scaleRatio, setScaleRatio] = useState(1);
+  const [done, setDone] = useState(false);
 
-    const htmlRef = useRef<HTMLDivElement>(null);
-    const frameCountRef = useRef(0);
+  const htmlRef = useRef<HTMLDivElement>(null);
+  const frameCountRef = useRef(0);
 
-    // Scale animation
-    const springProps = useSpring({
-        from: { scale: scaleRatio / 2 },
-        to: { scale: scaleRatio },
-        // scale: scaleRatio,
-        config: {
-            mass: 1,
-            tension: 120,
-            friction: 14,
-        },
-        delay: props.isMobile ? FOCUS_DELAY_MOBILE : 100,
-    });
+  // Scale animation
+  const springProps = useSpring({
+    from: { scale: scaleRatio / 2 },
+    to: { scale: scaleRatio },
+    // scale: scaleRatio,
+    config: {
+      mass: 1,
+      tension: 120,
+      friction: 14,
+    },
+    delay: props.isMobile ? FOCUS_DELAY_MOBILE : 100,
+  });
 
-    useFrame(() => {
-        if (done || !htmlRef.current) return;
-        frameCountRef.current += 1;
-        // Update every 20 frames or 200 on mobile
-        if (
-            frameCountRef.current %
-                (props.isMobile ? FOCUS_DELAY_MOBILE / 2 : 70) ===
-            0
-        ) {
-            // if (frameCountRef.current % 50 === 0) {
-            measure(htmlRef.current, {
-                scaleRatio,
-                setScaleRatio,
-                done,
-                setDone,
-            });
-        }
-    });
+  useFrame(() => {
+    if ((!dynamicContent && done) || !htmlRef.current) return;
+    frameCountRef.current += 1;
+    // Update every 20 frames or 200 on mobile
+    if (
+      frameCountRef.current % (props.isMobile ? FOCUS_DELAY_MOBILE / 2 : 70) ===
+      0
+    ) {
+      // if (frameCountRef.current % 50 === 0) {
+      measure(htmlRef.current, {
+        scaleRatio,
+        setScaleRatio,
+        done,
+        setDone,
+      });
+    }
+  });
 
-    /**
-     * In & Out animation for the HTML element
-     * when out of the canvas -
-     */
-    useEffect(() => {
-        if (dynamicContent || forceMeasure) {
-            htmlRef.current?.removeAttribute('style');
-            setDone(false);
-            frameCountRef.current = 0;
-        }
-    }, [dynamicContent, forceMeasure]);
+  /**
+   * In & Out animation for the HTML element
+   * when out of the canvas -
+   */
+  useEffect(() => {
+    if (dynamicContent || forceMeasure) {
+      // htmlRef.current?.removeAttribute('style');
+      setDone(false);
+      frameCountRef.current = 0;
 
-    return (
-        <animated.group scale={springProps.scale}>
-            <Html
-                ref={htmlRef}
-                transform
-                distanceFactor={distanceFactor}
-                {...props}
-            >
-                {children}
-            </Html>
-        </animated.group>
-    );
+      if (!htmlRef.current) return;
+      measure(htmlRef.current, {
+        scaleRatio,
+        setScaleRatio,
+        done: false,
+        setDone,
+      });
+    }
+  }, [dynamicContent, forceMeasure]);
+
+  const resolvedScale = animateScale ? springProps.scale : scaleRatio;
+
+  return (
+    <animated.group scale={resolvedScale}>
+      <Html ref={htmlRef} transform distanceFactor={distanceFactor} {...props}>
+        {children}
+      </Html>
+    </animated.group>
+  );
 }
